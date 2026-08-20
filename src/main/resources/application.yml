@@ -1,0 +1,106 @@
+spring:
+  application:
+    name: cic-service
+  datasource:
+    url: ${CIC_DB_URL:jdbc:postgresql://localhost:5432/cic_mock}
+    username: ${CIC_DB_USER:postgres}
+    password: ${CIC_DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${CIC_PORT:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Bộ tính điểm CIC — MỌI ngưỡng đều nằm ở đây để hiệu chuẩn không cần biên dịch
+# ─────────────────────────────────────────────────────────────────────────────
+cic:
+  mo-phong:
+    do-tre-ms: 0        # >0  → chèn độ trễ nhân tạo
+    ty-le-loi: 0.0      # 0.15 → 15% request trả 503
+
+  cham-diem:
+    # Tổng 5 trọng số phải bằng 1.0, nếu không service KHÔNG khởi động được
+    trong-so:
+      lich-su-tra-no: 0.35
+      du-no-hien-tai: 0.30
+      thoi-gian-quan-he: 0.15
+      tin-dung-moi: 0.10
+      co-cau-tin-dung: 0.10
+
+    thang:
+      diem-toi-thieu: 150
+      diem-toi-da: 750
+
+    # ── Nhóm 1: Lịch sử trả nợ (35%) ──
+    lich-su-tra-no:
+      # index 0..4 ứng với nhóm nợ 1..5
+      moc-theo-nhom-no: [100.0, 72.0, 45.0, 25.0, 8.0]
+      diem-nen-chua-co-lich-su: 52.0     # nhomNoCaoNhat = null
+      phat-moi-lan-tre-12-thang: 8.0
+      phat-moi-lan-tre-24-thang: 6.0     # áp cho phần (tre24 - tre12)
+      phat-moi-ngay-tre: 0.05
+      phat-toi-da-theo-ngay-tre: 20.0
+      so-thang-hoi-phuc-day-du: 48
+      ty-le-hoi-phuc-toi-da: 0.6         # hồi phục lấp tối đa 60% khoảng hụt
+
+    # ── Nhóm 2: Dư nợ hiện tại (30%) ──
+    du-no:
+      trong-so-tong: 0.6
+      trong-so-the: 0.4
+      diem-nen-khong-co-han-muc: 52.0    # tongHanMuc = 0 → KHÔNG chia cho 0
+      moc:                               # x = tỉ lệ sử dụng, y = điểm 0..100
+        - { x: 0.00, y: 100.0 }
+        - { x: 0.10, y: 100.0 }
+        - { x: 0.30, y: 80.0 }
+        - { x: 0.50, y: 60.0 }
+        - { x: 0.75, y: 30.0 }
+        - { x: 1.00, y: 0.0 }
+
+    # ── Nhóm 3: Thời gian quan hệ tín dụng (15%) ──
+    thoi-gian-quan-he:
+      diem-nen-chua-co-quan-he: 32.0     # ngayMoQuanHeDauTien = null
+      moc:                               # x = số năm, y = điểm 0..100
+        - { x: 0.0, y: 10.0 }
+        - { x: 1.0, y: 30.0 }
+        - { x: 2.0, y: 45.0 }
+        - { x: 3.0, y: 60.0 }
+        - { x: 5.0, y: 82.0 }
+        - { x: 7.0, y: 100.0 }           # bão hoà từ 7 năm
+
+    # ── Nhóm 4: Tín dụng mới (10%) ──
+    tin-dung-moi:
+      diem-goc: 100.0
+      phat-moi-lan-tra-cuu: 8.0
+      phat-moi-hop-dong-moi: 12.0
+
+    # ── Nhóm 5: Cơ cấu tín dụng (10%) ──
+    co-cau-tin-dung:
+      diem-nen-khong-co-hop-dong: 38.0   # soHopDongDangCo = 0
+      # index 0..3 ứng với số loại sản phẩm 1..4+
+      moc-theo-so-loai-san-pham: [55.0, 75.0, 90.0, 100.0]
+
+logging:
+  level:
+    iuh.fit.se.cicservice: INFO

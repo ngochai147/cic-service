@@ -1,0 +1,32 @@
+# Hồ sơ cấu hình cho test.
+#
+# Đặt tên application-test.yml (KHÔNG phải application.yml) là có chủ ý: file này chỉ
+# ghi đè phần datasource, còn toàn bộ khối cic.cham-diem vẫn lấy từ application.yml của
+# main. Nhờ vậy test đơn vị và test tích hợp chấm điểm bằng đúng bộ ngưỡng đang chạy
+# production, không phải bằng một bản sao dễ lệch.
+#
+# Schema trong test do Hibernate sinh, không qua Flyway — H2 không hiểu toán tử regex ~
+# của PostgreSQL trong các CHECK constraint ở V1. Đổi lại, 13 CHECK constraint và hai
+# migration được kiểm bằng cách chạy thật trên PostgreSQL (xem README, mục Kiểm chứng).
+spring:
+  datasource:
+    url: jdbc:h2:mem:cic_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+cic:
+  mo-phong:
+    do-tre-ms: 0
+    ty-le-loi: 0.0
+
+logging:
+  level:
+    iuh.fit.se.cicservice: WARN
+    org.hibernate.SQL: WARN

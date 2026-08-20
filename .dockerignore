@@ -1,0 +1,9 @@
+.gradle/
+build/
+.idea/
+*.iml
+vite-project/
+tools/__pycache__/
+docker-compose.yml
+README.md
+HELP.md
