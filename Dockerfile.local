@@ -1,0 +1,17 @@
+# Dockerfile dùng jar đã build sẵn ở máy host, KHÔNG tải Gradle trong container.
+# Dùng khi mạng trong Docker không tải nổi gradle-9.5.1-bin.zip (~130MB).
+# Build jar trước bằng: ./gradlew --no-daemon bootJar -x test --offline
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+RUN useradd --create-home --shell /bin/false cic
+USER cic
+
+COPY --chown=cic:cic docker-jar/app.jar app.jar
+
+EXPOSE 9000
+
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
+
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

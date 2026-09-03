@@ -23,7 +23,7 @@ USER cic
 
 COPY --from=build --chown=cic:cic /app/build/libs/*.jar app.jar
 
-EXPOSE 8082
+EXPOSE 9000
 
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
 

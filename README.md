@@ -30,8 +30,8 @@ Không có logic nghiệp vụ cho vay nào trong service này.
 
 ```bash
 docker compose up --build
-curl http://localhost:8082/actuator/health
-curl http://localhost:8082/api/v1/diem-tin-dung/079081000001
+curl http://localhost:9000/actuator/health
+curl http://localhost:9000/api/v1/diem-tin-dung/079081000001
 ```
 
 ### Cách 2 — Chạy local, PostgreSQL riêng
@@ -48,7 +48,7 @@ docker run -d --name cic-db \
 Flyway tự áp `V1__tao_bang.sql` (2 bảng, 13 CHECK constraint, 3 index) và
 `V2__seed_ho_so_tin_dung.sql` (1000 bản ghi) khi khởi động lần đầu.
 
-Biến môi trường: `CIC_DB_URL` · `CIC_DB_USER` · `CIC_DB_PASSWORD` · `CIC_PORT` (mặc định 8082).
+Biến môi trường: `CIC_DB_URL` · `CIC_DB_USER` · `CIC_DB_PASSWORD` · `CIC_PORT` (mặc định 9000).
 
 ### Chạy test
 
@@ -148,11 +148,11 @@ thể điểm thấp vì dùng hết hạn mức, vay dồn dập, hoặc lịch
 
 ```bash
 # 1. Tra điểm — đang dùng 92% hạn mức
-curl "http://localhost:8082/api/v1/diem-tin-dung/079203001234"
+curl "http://localhost:9000/api/v1/diem-tin-dung/079203001234"
 # -> 539
 
 # 2. Khách trả bớt nợ: POST phiên bản 2, chỉ còn dùng 30% hạn mức
-curl -X POST "http://localhost:8082/api/v1/ho-so" \
+curl -X POST "http://localhost:9000/api/v1/ho-so" \
   -H "Content-Type: application/json" \
   -d '{
     "soCccd": "079203001234", "hoTen": "Trịnh Hải Đăng",
@@ -169,11 +169,11 @@ curl -X POST "http://localhost:8082/api/v1/ho-so" \
   }'
 
 # 3. Tra lại cùng CCCD — điểm tăng
-curl "http://localhost:8082/api/v1/diem-tin-dung/079203001234?chiTiet=true"
+curl "http://localhost:9000/api/v1/diem-tin-dung/079203001234?chiTiet=true"
 # -> 666, phienBanHoSo = 2
 
 # 4. Lịch sử giải thích được vì sao tăng
-curl "http://localhost:8082/api/v1/ho-so/079203001234/lich-su"
+curl "http://localhost:9000/api/v1/ho-so/079203001234/lich-su"
 # -> 2 phiên bản, tongDuNo 460tr -> 150tr
 ```
 
